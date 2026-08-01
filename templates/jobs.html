@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Job Roles{% endblock %}
+{% block page_title %}Job Roles{% endblock %}
+{% block breadcrumb %}Manage your job postings{% endblock %}
+{% block header_actions %}
+<a href="{{ url_for('create_job') }}" class="btn btn-primary">+ Create New Job</a>
+{% endblock %}
+{% block content %}
+{% if jobs_data %}
+<div class="grid-auto">
+  {% for item in jobs_data %}
+  <div class="card">
+    <div class="card-body">
+      <div class="flex justify-between items-center mb-3">
+        <div class="feature-icon" style="width:42px;height:42px;font-size:1.1rem;margin-bottom:0;">💼</div>
+        <span class="badge badge-primary">{{ item.candidate_count }} candidates</span>
+      </div>
+      <h3 style="font-size:1.05rem;margin-bottom:8px;">{{ item.job.role }}</h3>
+      <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">
+        <div>📅 {{ item.job.experience_required }}+ years exp · Top {{ item.job.top_n }} candidates</div>
+        <div style="margin-top:4px;">🎯 {{ item.job.skills[:60] }}{% if item.job.skills|length > 60 %}...{% endif %}</div>
+      </div>
+      <div class="divider"></div>
+      <div class="flex gap-2">
+        <a href="{{ url_for('upload_resume', job_id=item.job.id) }}" class="btn btn-outline btn-sm">📤 Upload</a>
+        <a href="{{ url_for('candidates') }}?job_id={{ item.job.id }}" class="btn btn-primary btn-sm">👥 Candidates</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">💼</div>
+  <div class="empty-title">No job roles yet</div>
+  <div class="empty-sub">Create your first job role and start screening candidates</div>
+  <a href="{{ url_for('create_job') }}" class="btn btn-primary">Create First Job →</a>
+</div>
+{% endif %}
+{% endblock %}

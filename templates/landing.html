@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeIQ — AI-Powered Resume Screening</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="landing-nav">
+  <div style="font-family:'DM Serif Display',serif;font-size:1.5rem;background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">ResumeIQ</div>
+  <div class="flex gap-3">
+    <a href="{{ url_for('login') }}" class="btn btn-outline">Login</a>
+    <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-section">
+  <div class="hero-bg-orb hero-bg-orb-1"></div>
+  <div class="hero-bg-orb hero-bg-orb-2"></div>
+  
+  <div class="hero-content animate-fade-up">
+    <div class="hero-badge">✨ AI-Powered ATS Platform</div>
+    <h1 class="hero-title">
+      Screen Resumes<br>
+      <span class="gradient-text">10× Faster</span><br>
+      with AI
+    </h1>
+    <p class="hero-desc">
+      ResumeIQ uses NLP, semantic search and ATS scoring to automatically rank candidates — so you hire the best, faster.
+    </p>
+    <div class="hero-cta">
+      <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Start Free Today →</a>
+      <a href="{{ url_for('login') }}" class="btn btn-outline btn-lg">Sign In</a>
+    </div>
+    <div class="flex gap-4 mt-4" style="font-size:0.82rem;color:var(--text-secondary);">
+      <span>✓ Multi-company</span>
+      <span>✓ NLP Extraction</span>
+      <span>✓ ATS Scoring</span>
+    </div>
+  </div>
+  
+  <!-- Floating Cards -->
+  <div class="hero-visual animate-fade animate-delay-2">
+    <div class="floating-card">
+      <div class="flex items-center gap-3 mb-3">
+        <div style="width:40px;height:40px;border-radius:10px;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;">👤</div>
+        <div>
+          <div style="font-weight:600;font-size:0.9rem;">Priya Sharma</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);">Data Scientist</div>
+        </div>
+        <div class="badge badge-success" style="margin-left:auto;">92.4%</div>
+      </div>
+      <div class="progress"><div class="progress-bar" style="width:92%"></div></div>
+      <div class="flex gap-2 mt-3">
+        <span class="skill-tag matched">Python</span>
+        <span class="skill-tag matched">ML</span>
+        <span class="skill-tag matched">TensorFlow</span>
+      </div>
+    </div>
+    
+    <div class="floating-card floating-card-2">
+      <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:10px;">📊 ATS Score Breakdown</div>
+      <div class="score-breakdown">
+        <div class="score-item">
+          <div class="score-item-label" style="width:120px;font-size:0.76rem;">Skill Match</div>
+          <div class="score-item-bar"><div class="progress"><div class="progress-bar" style="width:88%"></div></div></div>
+          <div class="score-item-value" style="font-size:0.76rem;">88%</div>
+        </div>
+        <div class="score-item">
+          <div class="score-item-label" style="width:120px;font-size:0.76rem;">Experience</div>
+          <div class="score-item-bar"><div class="progress"><div class="progress-bar success" style="width:100%"></div></div></div>
+          <div class="score-item-value" style="font-size:0.76rem;">100%</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="floating-card floating-card-3">
+      <div class="flex items-center gap-2">
+        <span style="font-size:1.2rem;">🤖</span>
+        <div>
+          <div style="font-size:0.8rem;font-weight:600;">ResumeIQ Assistant</div>
+          <div style="font-size:0.72rem;color:var(--success);">● Responding...</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:0.78rem;color:var(--text-secondary);">Found 3 top candidates for ML Engineer role with 85%+ ATS score</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section">
+  <div style="text-align:center;max-width:600px;margin:0 auto;">
+    <div class="hero-badge" style="display:inline-flex;">🧠 Powered by AI & NLP</div>
+    <h2 class="section-title" style="font-size:2.8rem;margin-top:16px;">Everything you need<br>to hire smarter</h2>
+    <p class="section-sub" style="font-size:1rem;margin-top:12px;">From resume parsing to candidate ranking — automated, accurate, instant.</p>
+  </div>
+  
+  <div class="features-grid">
+    <div class="feature-card animate-fade-up animate-delay-1">
+      <div class="feature-icon">📄</div>
+      <h3 style="font-size:1.1rem;margin-bottom:10px;">Smart Resume Parsing</h3>
+      <p style="font-size:0.875rem;color:var(--text-secondary);">Extracts name, email, phone, skills, and experience using NLP and regex — case-insensitively.</p>
+    </div>
+    <div class="feature-card animate-fade-up animate-delay-2">
+      <div class="feature-icon">🎯</div>
+      <h3 style="font-size:1.1rem;margin-bottom:10px;">ATS Scoring Engine</h3>
+      <p style="font-size:0.875rem;color:var(--text-secondary);">5-factor weighted scoring: Skills, Experience, Keywords, Structure & Readability.</p>
+    </div>
+    <div class="feature-card animate-fade-up animate-delay-3">
+      <div class="feature-icon">🤖</div>
+      <h3 style="font-size:1.1rem;margin-bottom:10px;">AI Chatbot Assistant</h3>
+      <p style="font-size:0.875rem;color:var(--text-secondary);">Natural language commands to filter, compare, export candidates and send emails.</p>
+    </div>
+    <div class="feature-card animate-fade-up animate-delay-1">
+      <div class="feature-icon">📧</div>
+      <h3 style="font-size:1.1rem;margin-bottom:10px;">Automated Emails</h3>
+      <p style="font-size:0.875rem;color:var(--text-secondary);">Send shortlist or rejection emails via Gmail SMTP with one click or chatbot command.</p>
+    </div>
+    <div class="feature-card animate-fade-up animate-delay-2">
+      <div class="feature-icon">🏢</div>
+      <h3 style="font-size:1.1rem;margin-bottom:10px;">Multi-Company System</h3>
+      <p style="font-size:0.875rem;color:var(--text-secondary);">Each company has isolated data. Resumes are stored globally and reused across companies.</p>
+    </div>
+    <div class="feature-card animate-fade-up animate-delay-3">
+      <div class="feature-icon">📊</div>
+      <h3 style="font-size:1.1rem;margin-bottom:10px;">Analytics Dashboard</h3>
+      <p style="font-size:0.875rem;color:var(--text-secondary);">Score distributions, skill trends, job-wise stats and export capabilities built-in.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA SECTION -->
+<section style="padding:80px 60px;text-align:center;">
+  <div style="max-width:500px;margin:0 auto;">
+    <h2 style="font-family:'DM Serif Display',serif;font-size:2.5rem;margin-bottom:20px;">Ready to transform<br>your hiring?</h2>
+    <p style="color:var(--text-secondary);margin-bottom:32px;">Join companies using ResumeIQ to find the best talent 10× faster.</p>
+    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg" style="font-size:1.1rem;padding:16px 40px;">
+      Get Started Free →
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="padding:24px 60px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;color:var(--text-secondary);">
+  <div style="font-family:'DM Serif Display',serif;font-size:1.1rem;background:var(--gradient-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">ResumeIQ</div>
+  <div>© 2024 ResumeIQ — AI Resume Screening Platform</div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

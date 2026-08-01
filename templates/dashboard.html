@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}Welcome back, {{ current_user.name }}!{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('create_job') }}" class="btn btn-primary">+ New Job Role</a>
+{% endblock %}
+
+{% block content %}
+<!-- STAT CARDS -->
+<div class="grid-4 animate-fade-up">
+  <div class="stat-card">
+    <div class="stat-icon primary">👥</div>
+    <div class="stat-value" id="counter-total" data-target="{{ total }}">0</div>
+    <div class="stat-label">Total Candidates</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon success">⭐</div>
+    <div class="stat-value" id="counter-shortlisted" data-target="{{ shortlisted }}">0</div>
+    <div class="stat-label">Shortlisted</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon gold">💼</div>
+    <div class="stat-value" id="counter-jobs" data-target="{{ jobs_count }}">0</div>
+    <div class="stat-label">Active Jobs</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon info">📊</div>
+    <div class="stat-value" id="counter-score" data-target="{{ avg_score }}">0</div>
+    <div class="stat-label">Avg ATS Score %</div>
+  </div>
+</div>
+
+<div class="grid-2 mt-4">
+  <!-- RECENT CANDIDATES -->
+  <div class="card animate-fade-up animate-delay-2">
+    <div class="card-header flex justify-between items-center">
+      <h3 style="font-size:1rem;">Recent Candidates</h3>
+      <a href="{{ url_for('candidates') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div class="card-body" style="padding:0">
+      {% if recent_list %}
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Candidate</th>
+              <th>Role</th>
+              <th>Score</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in recent_list %}
+            <tr>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="candidate-avatar" style="width:34px;height:34px;font-size:0.9rem;border-radius:8px;">
+                    {{ item.candidate.name[0].upper() if item.candidate.name else '?' }}
+                  </div>
+                  <div>
+                    <div style="font-weight:500;font-size:0.85rem;">{{ item.candidate.name }}</div>
+                    <div style="font-size:0.72rem;color:var(--text-secondary);">{{ item.candidate.email or 'No email' }}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge badge-primary">{{ item.job.role[:20] }}</span></td>
+              <td>
+                {% set s = item.cc.ats_score %}
+                <span class="badge {% if s >= 80 %}badge-success{% elif s >= 60 %}badge-gold{% else %}badge-danger{% endif %}">
+                  {{ '%.1f'|format(s) }}%
+                </span>
+              </td>
+              <td>
+                {% if item.cc.shortlisted %}
+                  <span class="badge badge-success">✓ Shortlisted</span>
+                {% else %}
+                  <span class="badge badge-danger">✗ Not Listed</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state" style="padding:40px">
+        <div class="empty-icon">📋</div>
+        <div class="empty-title">No candidates yet</div>
+        <div class="empty-sub">Create a job and upload resumes to get started</div>
+        <a href="{{ url_for('create_job') }}" class="btn btn-primary btn-sm">Create Job →</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  
+  <!-- ACTIVE JOBS -->
+  <div class="card animate-fade-up animate-delay-3">
+    <div class="card-header flex justify-between items-center">
+      <h3 style="font-size:1rem;">Active Job Roles</h3>
+      <a href="{{ url_for('create_job') }}" class="btn btn-primary btn-sm">+ Create</a>
+    </div>
+    <div class="card-body" style="padding:0">
+      {% if jobs %}
+        {% for j in jobs %}
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;transition:var(--transition);" 
+             onmouseover="this.style.background='rgba(233,116,81,0.05)'" 
+             onmouseout="this.style.background=''">
+          <div>
+            <div style="font-weight:600;font-size:0.9rem;">{{ j.role }}</div>
+            <div style="font-size:0.75rem;color:var(--text-secondary);">
+              {{ j.experience_required }}+ yrs · Top {{ j.top_n }} · {{ j.skills[:40] }}...
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <a href="{{ url_for('upload_resume', job_id=j.id) }}" class="btn btn-outline btn-sm">Upload</a>
+            <a href="{{ url_for('candidates') }}?job_id={{ j.id }}" class="btn btn-primary btn-sm">View</a>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div class="empty-state" style="padding:40px">
+        <div class="empty-icon">💼</div>
+        <div class="empty-title">No jobs created</div>
+        <a href="{{ url_for('create_job') }}" class="btn btn-primary btn-sm">Create First Job →</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- QUICK ACTIONS -->
+<div class="card mt-4 animate-fade-up animate-delay-4">
+  <div class="card-body">
+    <h3 style="font-size:1rem;margin-bottom:16px;">Quick Actions</h3>
+    <div class="flex gap-3 flex-wrap">
+      <a href="{{ url_for('create_job') }}" class="btn btn-primary">💼 New Job Role</a>
+      <a href="{{ url_for('shortlisted') }}" class="btn btn-outline">⭐ View Shortlisted</a>
+      <a href="{{ url_for('analytics') }}" class="btn btn-outline">📊 Analytics</a>
+      <a href="{{ url_for('export_candidates') }}" class="btn btn-outline">📥 Export CSV</a>
+      <a href="{{ url_for('settings') }}" class="btn btn-outline">⚙️ Settings</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// Animate counters
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[id^="counter-"]').forEach(el => {
+    const target = parseFloat(el.dataset.target);
+    const isFloat = el.id === 'counter-score';
+    let current = 0;
+    const step = target / 50;
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= target) { current = target; clearInterval(timer); }
+      el.textContent = isFloat ? current.toFixed(1) : Math.floor(current);
+    }, 30);
+  });
+});
+</script>
+{% endblock %}
