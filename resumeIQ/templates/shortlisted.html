@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Shortlisted Candidates{% endblock %}
+{% block page_title %}Shortlisted Candidates{% endblock %}
+{% block breadcrumb %}Candidates with ATS score >= 60% or manually shortlisted{% endblock %}
+
+{% block header_actions %}
+<div class="flex gap-2">
+  <form method="GET" class="flex gap-2">
+    <select name="job_id" class="chatbot-input" style="padding: 8px 12px; height: auto;" onchange="this.form.submit()">
+      <option value="">All Jobs</option>
+      {% for job in jobs %}
+        <option value="{{ job.id }}" {% if selected_job == job.id %}selected{% endif %}>{{ job.role }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  <a href="{{ url_for('export_shortlisted') }}" class="btn btn-primary">📥 Export Shortlisted</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card animate-fade-up">
+  <div class="card-body" style="padding:0">
+    {% if results %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Candidate</th>
+            <th>Applied For</th>
+            <th>ATS Score</th>
+            <th>Key Matches</th>
+            <th>Email</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in results %}
+          <tr>
+            <td style="font-weight: 700; color: var(--primary);">#{{ loop.index }}</td>
+            <td>
+              <div class="flex items-center gap-2">
+                <div class="candidate-avatar">
+                  {{ item.candidate.name[0].upper() }}
+                </div>
+                <div>
+                  <div style="font-weight:600;">{{ item.candidate.name }}</div>
+                  <div style="font-size:0.75rem;color:var(--text-secondary);">{{ item.candidate.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge badge-outline">{{ item.job.role }}</span></td>
+            <td>
+              <span class="badge badge-success" style="font-weight:700; font-size:0.9rem;">
+                {{ '%.1f'|format(item.cc.ats_score) }}%
+              </span>
+            </td>
+            <td>
+              <div class="flex flex-wrap gap-1" style="max-width: 250px;">
+                {% if item.cc.matched_skills %}
+                  {% for skill in item.cc.matched_skills.split(', ')[:3] %}
+                    <span class="badge badge-gold" style="font-size: 0.65rem;">{{ skill }}</span>
+                  {% endfor %}
+                  {% if item.cc.matched_skills.split(', ')|length > 3 %}
+                    <span style="font-size: 0.7rem; color: var(--text-secondary);">+{{ item.cc.matched_skills.split(', ')|length - 3 }} more</span>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </td>
+            <td>
+              {% if item.cc.email_sent %}
+                <span class="badge badge-info">✓ Sent</span>
+              {% else %}
+                <span class="badge badge-outline"> Pending</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="flex gap-2">
+                <a href="{{ url_for('candidate_detail', cc_id=item.cc.id) }}" class="btn btn-outline btn-sm">Details</a>
+                <button onclick="sendEmail('{{ item.cc.id }}', 'shortlist')" class="btn btn-primary btn-sm">Send Invite</button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:60px">
+      <div class="empty-icon">⭐</div>
+      <div class="empty-title">No shortlisted candidates</div>
+      <div class="empty-sub">Candidates with a score of 60% or higher are automatically shortlisted.</div>
+      <a href="{{ url_for('candidates') }}" class="btn btn-primary btn-sm">View All Candidates →</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+async function sendEmail(ccId, type) {
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = 'Sending...';
+    btn.disabled = true;
+
+    try {
+        const response = await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cc_id: ccId, type: type })
+        });
+        const data = await response.json();
+        if (data.success) {
+            showToast(data.message, 'success');
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showToast(data.message, 'error');
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+    } catch (e) {
+        showToast("Error sending email", "error");
+        btn.textContent = originalText;
+        btn.disabled = false;
+    }
+}
+</script>
+{% endblock %}

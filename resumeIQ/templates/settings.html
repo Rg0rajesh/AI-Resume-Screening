@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Configurations{% endblock %}
+{% block breadcrumb %}Manage your profile and SMTP credentials for outreach{% endblock %}
+
+{% block content %}
+<div class="grid-2 animate-fade-up">
+  <!-- PROFILE SETTINGS -->
+  <div class="card">
+    <div class="card-header"><h3 style="font-size:1rem;">Profile Information</h3></div>
+    <div class="card-body">
+      <form method="POST">
+        <div class="mb-4">
+          <label style="font-size:0.75rem; font-weight:600; color:var(--text-secondary); margin-bottom:6px; display:block;">Full name</label>
+          <input type="text" name="name" value="{{ current_user.name }}" class="chatbot-input" style="padding:12px; height:auto;">
+        </div>
+        <div class="mb-4">
+          <label style="font-size:0.75rem; font-weight:600; color:var(--text-secondary); margin-bottom:6px; display:block;">Email address</label>
+          <input type="email" value="{{ current_user.email }}" class="chatbot-input" style="padding:12px; height:auto; background:var(--border); cursor:not-allowed;" readonly>
+          <p style="font-size:0.7rem; color:var(--text-secondary); margin-top:4px;">Email cannot be changed.</p>
+        </div>
+        <button type="submit" class="btn btn-primary w-full">Update Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SMTP SETTINGS -->
+  <div class="card">
+    <div class="card-header"><h3 style="font-size:1rem;">Outreach SMTP (Gmail)</h3></div>
+    <div class="card-body">
+      <form method="POST">
+        <div class="mb-4">
+          <label style="font-size:0.75rem; font-weight:600; color:var(--text-secondary); margin-bottom:6px; display:block;">SMTP Email</label>
+          <input type="email" name="smtp_email" placeholder="your-email@gmail.com" class="chatbot-input" style="padding:12px; height:auto;">
+        </div>
+        <div class="mb-4">
+          <label style="font-size:0.75rem; font-weight:600; color:var(--text-secondary); margin-bottom:6px; display:block;">App Password</label>
+          <input type="password" name="smtp_password" placeholder="•••• •••• •••• ••••" class="chatbot-input" style="padding:12px; height:auto;">
+          <p style="font-size:0.75rem; color:var(--text-secondary); margin-top:10px; line-height:1.4;">
+            To send emails, generate an <strong>App Password</strong> in your Google Account security settings.
+            <br><small>Note: These are stored in your current session only for security.</small>
+          </p>
+        </div>
+        <button type="submit" class="btn btn-gold w-full">Save SMTP Credentials</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-4 animate-fade-up animate-delay-2">
+  <div class="card-body">
+    <h3 style="font-size:1rem; margin-bottom:16px;">Platform Status</h3>
+    <div class="flex gap-4">
+      <div class="flex items-center gap-2">
+        <div style="width:10px; height:10px; border-radius:50%; background:var(--success);"></div>
+        <span style="font-size:0.85rem;">Database Connected (SQLite)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <div style="width:10px; height:10px; border-radius:50%; background:var(--success);"></div>
+        <span style="font-size:0.85rem;">NLP Engine Ready (NLTK)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        {% if session.get('smtp_email') %}
+          <div style="width:10px; height:10px; border-radius:50%; background:var(--success);"></div>
+          <span style="font-size:0.85rem;">SMTP Configured</span>
+        {% else %}
+          <div style="width:10px; height:10px; border-radius:50%; background:var(--border);"></div>
+          <span style="font-size:0.85rem;">SMTP Disconnected</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — ResumeIQ</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div id="toast-container"></div>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        {% for cat, msg in messages %}
+          showToast("{{ msg }}", "{{ 'error' if cat == 'error' else 'success' }}");
+        {% endfor %}
+      });
+    </script>
+  {% endif %}
+{% endwith %}
+
+<div class="auth-page">
+  <div class="auth-card animate-fade-up">
+    <div class="auth-logo">
+      <div class="name">ResumeIQ</div>
+      <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px;">AI Resume Screening Platform</div>
+    </div>
+    
+    <h2 style="font-size:1.4rem;margin-bottom:8px;text-align:center;">Create company account</h2>
+    <p style="font-size:0.85rem;color:var(--text-secondary);text-align:center;margin-bottom:32px;">Start screening resumes with AI today</p>
+    
+    <form method="POST" action="{{ url_for('register') }}">
+      <div class="form-group">
+        <label class="form-label">Company Name</label>
+        <input type="text" name="name" class="form-control" placeholder="Acme Corp" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Company Email</label>
+        <input type="email" name="email" class="form-control" placeholder="hr@company.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Min 6 characters" required minlength="6">
+      </div>
+      <button type="submit" class="btn btn-primary w-full" style="justify-content:center;padding:14px;">Create Account →</button>
+    </form>
+    
+    <div style="text-align:center;margin-top:24px;font-size:0.85rem;color:var(--text-secondary);">
+      Already have an account? <a href="{{ url_for('login') }}" style="color:var(--primary);font-weight:600;">Sign in</a>
+    </div>
+    
+    <div style="text-align:center;margin-top:16px;">
+      <a href="{{ url_for('landing') }}" style="font-size:0.8rem;color:var(--text-secondary);">← Back to Home</a>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

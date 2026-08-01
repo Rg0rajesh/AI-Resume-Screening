@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}All Candidates{% endblock %}
+{% block page_title %}Candidate Pool{% endblock %}
+{% block breadcrumb %}Browse, filter, and manage all processed resumes{% endblock %}
+
+{% block header_actions %}
+<div class="flex gap-2">
+  <a href="{{ url_for('create_job') }}" class="btn btn-outline">+ New Job</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- FILTERS -->
+<div class="card mb-4 animate-fade-up">
+  <div class="card-body">
+    <form method="GET" class="flex gap-3 flex-wrap items-end">
+      <div style="flex:1; min-width:200px">
+        <label style="font-size:0.75rem; font-weight:600; color:var(--text-secondary); margin-bottom:6px; display:block;">Search</label>
+        <input type="text" name="search" value="{{ search }}" class="chatbot-input" style="padding:10px 14px; height:auto;" placeholder="Name, email, or role...">
+      </div>
+      
+      <div style="width:180px">
+        <label style="font-size:0.75rem; font-weight:600; color:var(--text-secondary); margin-bottom:6px; display:block;">Filter by Job</label>
+        <select name="job_id" class="chatbot-input" style="padding:10px 14px; height:auto;">
+          <option value="">All Jobs</option>
+          {% for job in jobs %}
+            <option value="{{ job.id }}" {% if selected_job == job.id %}selected{% endif %}>{{ job.role }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      
+      <div style="width:150px">
+        <label style="font-size:0.75rem; font-weight:600; color:var(--text-secondary); margin-bottom:6px; display:block;">Min Score %</label>
+        <select name="score_min" class="chatbot-input" style="padding:10px 14px; height:auto;">
+          <option value="0" {% if score_min == 0 %}selected{% endif %}>All Scores</option>
+          <option value="40" {% if score_min == 40 %}selected{% endif %}>40% +</option>
+          <option value="60" {% if score_min == 60 %}selected{% endif %}>60% +</option>
+          <option value="80" {% if score_min == 80 %}selected{% endif %}>80% +</option>
+        </select>
+      </div>
+
+      <div style="padding-bottom:10px">
+        <label class="flex items-center gap-2" style="font-size:0.85rem; cursor:pointer;">
+          <input type="checkbox" name="shortlisted" value="true" {% if shortlisted_only %}checked{% endif %} style="accent-color:var(--primary); width:16px; height:16px;">
+          Shortlisted Only
+        </label>
+      </div>
+      
+      <div class="flex gap-2">
+        <button type="submit" class="btn btn-primary" style="padding:10px 20px">Filter</button>
+        <a href="{{ url_for('candidates') }}" class="btn btn-outline" style="padding:10px 14px">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card animate-fade-up animate-delay-2">
+  <div class="card-body" style="padding:0">
+    {% if results %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Role</th>
+            <th>ATS Score</th>
+            <th>Experience</th>
+            <th>Skills Matched</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in results %}
+          <tr>
+            <td>
+              <div class="flex items-center gap-2">
+                <div class="candidate-avatar">
+                  {{ item.candidate.name[0].upper() if item.candidate.name else '?' }}
+                </div>
+                <div>
+                  <div style="font-weight:600;">{{ item.candidate.name }}</div>
+                  <div style="font-size:0.72rem;color:var(--text-secondary);">{{ item.candidate.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge badge-primary">{{ item.job.role }}</span></td>
+            <td>
+              {% set s = item.cc.ats_score %}
+              <div class="flex items-center gap-2">
+                <div style="width:50px; height:6px; background:var(--border); border-radius:10px; overflow:hidden;">
+                  <div style="width:{{ s }}%; height:100%; background:{% if s >= 80 %}var(--success){% elif s >= 60 %}var(--gold){% else %}var(--danger){% endif %}; transition:width 1s ease;"></div>
+                </div>
+                <span style="font-weight:600; font-size:0.85rem; color:{% if s >= 80 %}var(--success){% elif s >= 60 %}var(--gold){% else %}var(--danger){% endif %};">
+                  {{ '%.1f'|format(s) }}%
+                </span>
+              </div>
+            </td>
+            <td>{{ item.cc.experience_years }} years</td>
+            <td>
+              <div class="flex flex-wrap gap-1" style="max-width: 200px;">
+                {% if item.cc.matched_skills %}
+                  {% for skill in item.cc.matched_skills.split(', ')[:2] %}
+                    <span class="badge badge-outline" style="font-size:0.65rem;">{{ skill }}</span>
+                  {% endfor %}
+                  {% if item.cc.matched_skills.split(', ')|length > 2 %}
+                    <span style="font-size:0.65rem; color:var(--text-secondary);">+{{ item.cc.matched_skills.split(', ')|length - 2 }} more</span>
+                  {% endif %}
+                {% else %}
+                  <span style="font-size:0.65rem; color:var(--text-secondary);">No match</span>
+                {% endif %}
+              </div>
+            </td>
+            <td>
+              <button onclick="toggleShortlist(this, {{ item.cc.id }})" 
+                      class="badge {% if item.cc.shortlisted %}badge-success{% else %}badge-outline{% endif %}" 
+                      style="cursor:pointer; border:none; transition:var(--transition);">
+                {{ '⭐ Shortlisted' if item.cc.shortlisted else '☆ Shortlist' }}
+              </button>
+            </td>
+            <td>
+              <a href="{{ url_for('candidate_detail', cc_id=item.cc.id) }}" class="btn btn-outline btn-sm">Details</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:60px">
+      <div class="empty-icon">👥</div>
+      <div class="empty-title">No candidates found</div>
+      <div class="empty-sub">Try adjusting your filters or upload more resumes.</div>
+      <a href="{{ url_for('jobs') }}" class="btn btn-primary btn-sm">Go to Jobs →</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+async function toggleShortlist(btn, ccId) {
+    try {
+        const response = await fetch(`/api/toggle-shortlist/${ccId}`, { method: 'POST' });
+        const data = await response.json();
+        
+        if (data.shortlisted) {
+            btn.className = 'badge badge-success';
+            btn.textContent = '⭐ Shortlisted';
+            showToast("Candidate shortlisted!", "success");
+        } else {
+            btn.className = 'badge badge-outline';
+            btn.textContent = '☆ Shortlist';
+            showToast("Removed from shortlist", "info");
+        }
+    } catch (e) {
+        showToast("Error toggling status", "error");
+    }
+}
+</script>
+{% endblock %}

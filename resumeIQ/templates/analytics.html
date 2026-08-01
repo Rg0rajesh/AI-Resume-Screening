@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Hiring Analytics{% endblock %}
+{% block page_title %}Analytics Dashboard{% endblock %}
+{% block breadcrumb %}Visual data on hiring trends and candidate quality{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('export_candidates') }}" class="btn btn-outline">📥 Export Raw Data</a>
+{% endblock %}
+
+{% block content %}
+<!-- SUMMARY CARDS -->
+<div class="grid-3 animate-fade-up">
+  <div class="stat-card">
+    <div class="stat-icon primary">👥</div>
+    <div class="stat-value">{{ total }}</div>
+    <div class="stat-label">Applications Processed</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon success">⭐</div>
+    <div class="stat-value">{{ shortlisted }}</div>
+    <div class="stat-label">Qualified Candidates</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon gold">📊</div>
+    <div class="stat-value">{{ avg_score }}%</div>
+    <div class="stat-label">Average Pipeline Score</div>
+  </div>
+</div>
+
+<div class="grid-2 mt-4 animate-fade-up animate-delay-2">
+  <!-- SCORE DISTRIBUTION -->
+  <div class="card">
+    <div class="card-header"><h3 style="font-size:1rem;">Score Distribution</h3></div>
+    <div class="card-body" style="height:300px;">
+        <canvas id="scoreChart"></canvas>
+    </div>
+  </div>
+
+  <!-- TOP SKILLS -->
+  <div class="card">
+    <div class="card-header"><h3 style="font-size:1rem;">Top Skills in Talent Pool</h3></div>
+    <div class="card-body" style="height:300px;">
+        <canvas id="skillChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- JOB PERFORMANCE TABLE -->
+<div class="card mt-4 animate-fade-up animate-delay-3">
+  <div class="card-header"><h3 style="font-size:1rem;">Pipeline Performance by Job</h3></div>
+  <div class="card-body" style="padding:0">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Job Role</th>
+            <th>Total Applied</th>
+            <th>Shortlisted</th>
+            <th>Conversion Rate</th>
+            <th>Avg. Candidate Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for stat in job_stats %}
+          <tr>
+            <td style="font-weight:600;">{{ stat.role }}</td>
+            <td>{{ stat.total }}</td>
+            <td>{{ stat.shortlisted }}</td>
+            <td>
+              <span class="badge badge-outline">
+                {{ '%.1f'|format(stat.shortlisted / stat.total * 100 if stat.total > 0 else 0) }}%
+              </span>
+            </td>
+            <td>
+              <span class="badge {% if stat.avg_score >= 60 %}badge-success{% else %}badge-gold{% endif %}">
+                {{ stat.avg_score }}%
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Score Distribution Chart
+    const scoreData = JSON.parse('{{ score_distribution|safe }}');
+    new Chart(document.getElementById('scoreChart'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(scoreData),
+            datasets: [{
+                label: 'Number of Candidates',
+                data: Object.values(scoreData),
+                backgroundColor: '#E97451',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } } }
+        }
+    });
+
+    // Top Skills Chart
+    const skillData = JSON.parse('{{ top_skills|safe }}');
+    new Chart(document.getElementById('skillChart'), {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(skillData),
+            datasets: [{
+                data: Object.values(skillData),
+                backgroundColor: ['#E97451', '#D4A373', '#6B4F4F', '#1A1A1A', '#FDF6F0'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: { legend: { position: 'right' } }
+        }
+    });
+});
+</script>
+{% endblock %}

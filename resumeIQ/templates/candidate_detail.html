@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Candidate Detail - {{ candidate.name }}{% endblock %}
+{% block page_title %}{{ candidate.name }}{% endblock %}
+{% block breadcrumb %}Detailed ATS analysis for {{ job.role }}{% endblock %}
+
+{% block header_actions %}
+<div class="flex gap-2">
+  <button onclick="sendEmail('{{ cc.id }}', 'shortlist')" class="btn btn-primary">✉ Invite for Interview</button>
+  <button onclick="sendEmail('{{ cc.id }}', 'rejection')" class="btn btn-outline" style="border-color:var(--danger); color:var(--danger)">✘ Send Rejection</button>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="grid-3 animate-fade-up">
+  <!-- LEFT COL: PROFILE SUMMARY -->
+  <div class="card" style="height: fit-content;">
+    <div class="card-body" style="text-align: center; padding: 40px 24px;">
+      <div class="candidate-avatar mx-auto mb-6" style="width:110px; height:110px; font-size:2.8rem; background: var(--gradient-primary); box-shadow: var(--shadow-glow);">
+        {{ candidate.name[0].upper() }}
+      </div>
+      <h2 style="font-size:1.6rem; color:var(--text-primary); margin-bottom: 4px;">{{ candidate.name }}</h2>
+      <p style="color:var(--primary); font-size:0.95rem; font-weight:500; margin-bottom:28px;">{{ job.role }}</p>
+      
+      <div style="text-align: left; padding: 24px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius:var(--radius);">
+        <div style="margin-bottom:16px; display: flex; align-items: center; gap: 12px;">
+          <div style="font-size:1.2rem; opacity: 0.7;">📧</div>
+          <div>
+            <div style="font-size:0.7rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:1px;">Email</div>
+            <div style="font-weight:500; font-size:0.9rem;">{{ candidate.email }}</div>
+          </div>
+        </div>
+        <div style="margin-bottom:16px; display: flex; align-items: center; gap: 12px;">
+          <div style="font-size:1.2rem; opacity: 0.7;">📞</div>
+          <div>
+            <div style="font-size:0.7rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:1px;">Phone</div>
+            <div style="font-weight:500; font-size:0.9rem;">{{ candidate.phone or 'Not Provided' }}</div>
+          </div>
+        </div>
+        <div style="margin-bottom:16px; display: flex; align-items: center; gap: 12px;">
+          <div style="font-size:1.2rem; opacity: 0.7;">⏳</div>
+          <div>
+            <div style="font-size:0.7rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:1px;">Experience</div>
+            <div style="font-weight:600; color:var(--gold);">{{ cc.experience_years }} Years</div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="font-size:1.2rem; opacity: 0.7;">📄</div>
+          <div>
+            <div style="font-size:0.7rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:1px;">Source File</div>
+            <div style="font-weight:500; font-size:0.8rem; word-break: break-all; color: var(--text-secondary);">{{ resume.file_path.split('_')[-1] if resume else 'N/A' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COL: ANALYTICS & EXPLANATION -->
+  <div class="col-span-2">
+    <!-- SCORE CARD -->
+    <div class="card mb-6">
+      <div class="card-body">
+        <div class="flex justify-between items-center mb-8">
+          <div>
+            <h3 style="font-size:1.3rem; margin-bottom: 4px;">ATS Scoring Intelligence</h3>
+            <p style="font-size:0.85rem; color:var(--text-secondary);">Comprehensive evaluation based on job requirements</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <div style="text-align: right;">
+              <div class="badge {% if cc.ats_score >= 80 %}badge-success{% elif cc.ats_score >= 60 %}badge-gold{% else %}badge-danger{% endif %}" style="padding: 6px 14px; font-size: 0.8rem;">
+                {{ 'Highly Recommended' if cc.ats_score >= 80 else 'Qualified Match' if cc.ats_score >= 60 else 'Low Compatibility' }}
+              </div>
+            </div>
+            <div class="score-ring {% if cc.ats_score >= 80 %}excellent{% elif cc.ats_score >= 60 %}good{% elif cc.ats_score >= 40 %}average{% else %}poor{% endif %}" 
+                 style="width: 70px; height: 70px; font-size: 1.1rem; border-width: 4px;">
+              {{ '%.0f'|format(cc.ats_score) }}%
+            </div>
+          </div>
+        </div>
+        
+        <div class="grid-2 gap-x-12 gap-y-6">
+          {% for label, score in [
+            ('Skill Proficiency', score_data.skill_score),
+            ('Experience Gap', score_data.exp_score),
+            ('Contextual Relevance', score_data.keyword_score),
+            ('Document Quality', score_data.structure_score),
+            ('Formatting Integrity', score_data.readability_score)
+          ] %}
+          <div>
+            <div class="flex justify-between mb-2">
+              <span style="font-size:0.85rem; font-weight:600; color:var(--text-secondary);">{{ label }}</span>
+              <span style="font-size:0.85rem; font-weight:600; color:var(--primary);">{{ '%.0f'|format(score) }}%</span>
+            </div>
+            <div class="progress">
+              <div class="progress-bar {% if score >= 80 %}success{% elif score < 40 %}danger{% endif %}" 
+                   style="width:{{ score }}%;"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPLANATION -->
+    <div class="card">
+      <div class="card-body">
+        <div class="flex items-center gap-3 mb-6">
+          <div style="width:8px; height:24px; background:var(--primary); border-radius:4px;"></div>
+          <h3 style="font-size:1.2rem;">AI Insights & Strategic Summary</h3>
+        </div>
+        
+        <div style="line-height:1.8; color:var(--text-primary); font-size:1rem; white-space: pre-wrap; background: rgba(255,255,255,0.02); padding: 24px; border-radius: var(--radius); border: 1px solid var(--border);">{{ explanation }}</div>
+        
+        <div class="grid-2 mt-8 pt-8" style="border-top:1px solid var(--border);">
+          <div>
+            <div class="flex items-center gap-2 mb-4">
+              <span style="color:var(--success);">✔</span>
+              <h4 style="font-size:0.95rem; font-weight:600;">Verified Strengths</h4>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              {% if score_data.matched_skills %}
+                {% for s in score_data.matched_skills %}
+                  <span class="skill-tag matched">{{ s }}</span>
+                {% endfor %}
+              {% else %}
+                <span style="font-size:0.85rem; color:var(--text-secondary); font-style: italic;">No specific skills identified.</span>
+              {% endif %}
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 mb-4">
+              <span style="color:var(--danger);">⚠</span>
+              <h4 style="font-size:0.95rem; font-weight:600;">Identified Gaps</h4>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              {% if score_data.missing_skills %}
+                {% for s in score_data.missing_skills %}
+                  <span class="skill-tag missing">{{ s }}</span>
+                {% endfor %}
+              {% else %}
+                <div class="badge badge-success" style="padding: 8px 16px;">Matches All Requirements!</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+async function sendEmail(ccId, type) {
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = 'Processing...';
+    btn.disabled = true;
+
+    try {
+        const response = await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cc_id: ccId, type: type })
+        });
+        const data = await response.json();
+        if (data.success) {
+            showToast(data.message, 'success');
+        } else {
+            showToast(data.message, 'error');
+        }
+    } catch (e) {
+        showToast("Error connecting to server", "error");
+    } finally {
+        btn.textContent = originalText;
+        btn.disabled = false;
+    }
+}
+</script>
+{% endblock %}

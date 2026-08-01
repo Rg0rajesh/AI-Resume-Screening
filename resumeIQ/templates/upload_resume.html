@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Upload Resumes{% endblock %}
+{% block page_title %}Upload Resumes{% endblock %}
+{% block breadcrumb %}{{ job.role }} · {{ existing_count }} candidates uploaded{% endblock %}
+{% block content %}
+
+<div class="grid-2">
+  <div>
+    <!-- Job Info -->
+    <div class="card mb-4 animate-fade-up">
+      <div class="card-body">
+        <div class="badge badge-primary mb-3">Active Job</div>
+        <h3 style="font-size:1.3rem;margin-bottom:8px;">{{ job.role }}</h3>
+        <div style="font-size:0.85rem;color:var(--text-secondary);">
+          <div>📅 {{ job.experience_required }}+ years experience</div>
+          <div style="margin-top:6px;">🎯 Required: {{ job.skills }}</div>
+          <div style="margin-top:6px;">🏆 Shortlist top {{ job.top_n }}</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Upload Zone -->
+    <div class="card animate-fade-up animate-delay-1">
+      <div class="card-body">
+        <h3 style="font-size:1rem;margin-bottom:16px;">Upload PDF Resumes</h3>
+        
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+          <div class="upload-icon">📄</div>
+          <div class="upload-title">Drop PDF files here or click to browse</div>
+          <div class="upload-sub">Multiple files supported · PDF only · Max 16MB each</div>
+          <div class="upload-sub" style="margin-top:8px;color:var(--primary);">Case-insensitive skill matching enabled</div>
+        </div>
+        
+        <input type="file" id="fileInput" multiple accept=".pdf" style="display:none" onchange="uploadFiles(this.files)">
+        
+        <!-- Progress -->
+        <div id="uploadProgress" style="display:none;margin-top:20px;">
+          <div class="flex justify-between mb-2" style="font-size:0.85rem;">
+            <span id="progressLabel">Processing...</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress" style="height:10px;">
+            <div class="progress-bar" id="progressBar" style="width:0%;transition:width 0.3s ease;"></div>
+          </div>
+        </div>
+        
+        <!-- Results -->
+        <div id="uploadResults" style="display:none;margin-top:20px;"></div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Right panel -->
+  <div class="animate-fade-up animate-delay-2">
+    <div class="card mb-4">
+      <div class="card-body">
+        <h3 style="font-size:1rem;margin-bottom:16px;">📋 How it works</h3>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          {% for step in [
+            ('1', 'Upload PDFs', 'Drag & drop multiple PDF resumes'),
+            ('2', 'Text Extraction', 'pdfplumber extracts raw text'),
+            ('3', 'NLP Processing', 'Clean, tokenize, lemmatize text (case-insensitive)'),
+            ('4', 'Data Extraction', 'Name, email, phone, skills extracted'),
+            ('5', 'ATS Scoring', '5-factor weighted score calculated'),
+            ('6', 'Deduplication', 'Candidates matched by email + phone'),
+            ('7', 'Auto Shortlist', 'Score ≥ 60% auto-shortlisted')
+          ] %}
+          <div class="flex gap-3 items-center">
+            <div style="width:28px;height:28px;border-radius:50%;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:white;flex-shrink:0;">{{ step[0] }}</div>
+            <div>
+              <div style="font-weight:600;font-size:0.85rem;">{{ step[1] }}</div>
+              <div style="font-size:0.75rem;color:var(--text-secondary);">{{ step[2] }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    
+    <div class="flex gap-3">
+      <a href="{{ url_for('candidates') }}?job_id={{ job.id }}" class="btn btn-primary w-full" style="justify-content:center;">
+        View Candidates ({{ existing_count }}) →
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+const JOB_ID = {{ job.id }};
+
+// Drag & drop
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('drag-over');
+  uploadFiles(e.dataTransfer.files);
+});
+
+async function uploadFiles(files) {
+  if (!files.length) return;
+  
+  const formData = new FormData();
+  Array.from(files).forEach(f => formData.append('resumes', f));
+  
+  document.getElementById('uploadProgress').style.display = 'block';
+  document.getElementById('uploadResults').style.display = 'none';
+  
+  let progress = 0;
+  const bar = document.getElementById('progressBar');
+  const pct = document.getElementById('progressPercent');
+  const label = document.getElementById('progressLabel');
+  
+  // Simulate progress
+  const timer = setInterval(() => {
+    progress = Math.min(progress + 3, 85);
+    bar.style.width = progress + '%';
+    pct.textContent = progress + '%';
+  }, 200);
+  
+  try {
+    const resp = await fetch(`/jobs/${JOB_ID}/upload`, {
+      method: 'POST',
+      body: formData
+    });
+    const data = await resp.json();
+    
+    clearInterval(timer);
+    bar.style.width = '100%';
+    pct.textContent = '100%';
+    label.textContent = 'Processing complete!';
+    
+    // Show results
+    const resultsDiv = document.getElementById('uploadResults');
+    resultsDiv.style.display = 'block';
+    
+    if (data.processed?.length) {
+      let html = `<div class="alert alert-success">✅ ${data.processed.length} resume(s) processed!</div>`;
+      html += '<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">';
+      data.processed.forEach(r => {
+        const scoreClass = r.score >= 80 ? 'badge-success' : r.score >= 60 ? 'badge-gold' : 'badge-danger';
+        html += `<div class="flex justify-between items-center" style="padding:10px 14px;background:var(--dark-surface);border-radius:8px;">
+          <span style="font-size:0.85rem;font-weight:500;">👤 ${r.name}</span>
+          <span class="badge ${scoreClass}">${r.score.toFixed(1)}%</span>
+        </div>`;
+      });
+      html += '</div>';
+      
+      if (data.errors?.length) {
+        data.errors.forEach(e => { html += `<div class="alert alert-error mt-4">⚠️ ${e}</div>`; });
+      }
+      
+      html += `<div style="margin-top:16px;"><a href="/candidates?job_id=${JOB_ID}" class="btn btn-primary w-full" style="justify-content:center;">View All Candidates →</a></div>`;
+      resultsDiv.innerHTML = html;
+    } else {
+      resultsDiv.innerHTML = '<div class="alert alert-error">❌ No valid PDF files processed.</div>';
+    }
+    
+  } catch(e) {
+    clearInterval(timer);
+    document.getElementById('uploadResults').style.display = 'block';
+    document.getElementById('uploadResults').innerHTML = `<div class="alert alert-error">❌ Upload failed: ${e.message}</div>`;
+  }
+}
+</script>
+{% endblock %}
